@@ -49,14 +49,22 @@ def retrieval_scores(hits: list[dict], spans: list[dict], k: int) -> dict:
 
 
 def evaluate(result: dict, item: dict, k: int) -> dict:
+    if item.get("unanswerable"):
+        status = result.get("validation")
+        return {
+            "abstention": int(status == "abstained")
+            if status in ("abstained", "verified", "rejected")
+            else None
+        }
     scores = retrieval_scores(result["hits"], item["spans"], k)
-    if result["answer"] is not None:
+    if result["answer"] is not None and result.get("validation") != "unavailable":
         scores.update(answer_scores(result["answer"], item["expected"]))
     return scores
 
 
 def aggregate(rows: list[dict]) -> dict:
     fields = [
+        "abstention",
         "precision",
         "recall",
         "mrr",

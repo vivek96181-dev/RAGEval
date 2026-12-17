@@ -1,13 +1,9 @@
 import { it, expect, vi, afterEach } from "vitest";
 import request from "supertest";
-import { createApp } from "../src/app.js";
+import express from "express";
+import { coreRoutes } from "../src/routes/core.js";
 import { config } from "../src/config/env.js";
-const api = request(
-  createApp(config.parse({}), {
-    mongodb: async () => true,
-    ai: async () => true,
-  }),
-);
+const api = request(express().use("/api/core", coreRoutes(config.parse({}))));
 afterEach(() => {
   vi.unstubAllGlobals();
 });

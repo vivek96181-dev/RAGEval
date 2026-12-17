@@ -6,6 +6,10 @@ export const errors: ErrorRequestHandler = (_error, _req, res, _next) => {
     res.status(413).json({ error: "Upload exceeds 5 MiB" });
     return;
   }
+  if (_error?.status === 400) {
+    res.status(400).json({ error: "Malformed request" });
+    return;
+  }
   log("request_failed");
   res.status(500).json({ error: "Internal server error" });
 };

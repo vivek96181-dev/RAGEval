@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from time import perf_counter
 from uuid import uuid4
 
 from app.services.datasets import digest
@@ -13,6 +14,7 @@ def create_record(dataset: dict, docs: list[dict], config: Config) -> dict:
         raise ValueError("Empty corpus")
     return dict(
         _id=str(uuid4()),
+        methodology="Nexus v1 | 50% span overlap, one gain per hit. Macro means exclude missing scores. Abstention separate. Exact extractive evidence only. Synthetic results may not generalize.",
         created=datetime.now(timezone.utc).isoformat(),
         dataset=dataset["_id"],
         name=dataset["name"],
@@ -27,9 +29,11 @@ def create_record(dataset: dict, docs: list[dict], config: Config) -> dict:
 
 
 def execute(db, record: dict, dataset: dict, docs: list[dict], config: Config):
+    start = perf_counter()
     query = {"_id": record["_id"]}
 
     def update(**fields):
+        fields["duration_ms"] = round((perf_counter() - start) * 1000, 2)
         db.experiments.update_one(query, {"$set": fields})
 
     try:

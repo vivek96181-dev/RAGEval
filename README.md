@@ -4,7 +4,7 @@ Comparing retrieval-augmented generation systems requires repeatable measurement
 
 ## Architecture and files
 
-- frontend/ contains the React and Tailwind status dashboard, Vite configuration, typed client, hook and jsdom tests. The browser calls Express only.
+- frontend/ contains the Nexus React workspace and service status, Vite configuration, typed client, hook and jsdom tests. The browser calls Express only.
 - backend/ contains the Express app and server, environment schema, routes, controllers, middleware, Mongoose and HTTP checks, and separate unit and integration tests. Express validates the browser origin for writes, bounds uploads and forwards /api/core requests to FastAPI.
 - ai-service/ contains FastAPI routes, settings, health schema, app factory and tests. FastAPI owns the document, dataset, experiment and result collections through PyMongo, plus extraction, inference, ranking and scoring.
 - docs/ contains verification screenshots. [Sample HTTP requests](samples/health.http) exercise each endpoint independently.
@@ -23,7 +23,7 @@ ai-service\.venv\Scripts\python.exe -m pip install -r ai-service\requirements.tx
 
 ## Configuration
 
-Defaults work without files. Copy each service's .env.example to .env in that directory to override them. Restart after changes. Vite variables are public and embedded at build time.
+On a fresh checkout run `node setup.mjs` once from the root. This creates ignored backend/.env and ai-service/.env files without replacing existing files. These are already configured on the verified workstation. For manual setup generate two independent 48-byte random hex keys. Put JWT_SECRET in backend/.env and the same SERVICE_KEY in both files. Never put secrets in Vite. Restart after changes. Vite variables are public and embedded at build time.
 
 | Service | Variable | Default and meaning |
 |---|---|---|
@@ -83,7 +83,7 @@ Run `npm.cmd --prefix backend run integration` separately for a real rageval_tes
 
 ## Core milestone
 
-Use a single API worker. Keep Python MONGODB_URI and DATABASE aligned with the Express MongoDB host and database (rageval_dev by default). Each database represents one project. Set DATABASE=rageval_test when starting Python for isolated integration work. Readiness checks the Express database connection and Python process. Models are optional.
+Use a single API worker. Keep Python MONGODB_URI and DATABASE aligned with the Express MongoDB host and database (rageval_dev by default). Express stores accounts and project ownership in the base database. Python uses one derived database per authorized project. Set DATABASE=rageval_test when starting Python for isolated integration work. Readiness checks the Express database connection and Python process. Models are optional.
 
 For a fresh installation use the pinned requirements above. Install model weights once from ai-service if missing. The service only loads cached Sentence Transformers weights. These commands download weights and are unnecessary on the verified machine.
 
@@ -94,12 +94,21 @@ For a fresh installation use the pinned requirements above. Install model weight
 
 For generation, check `ollama list` and start `ollama serve` if needed. Choose an installed model. The verified system uses qwen2.5:3b on 127.0.0.1:11434. Generation defaults to none.
 
-1. In Documents upload [campus.txt](samples/campus.txt) once. Use Preview and Preview chunks. See [source conventions](docs/documents.md).
-2. In Datasets import [campus.json](samples/campus.json) and save. For new annotations edit the JSON directly. Unique filenames resolve to immutable UUIDs. On the verified machine both sample records already exist.
-3. In Playground try “Which room houses the lunar archive?” Set generation to qwen2.5:3b for cited answers. Evidence is budgeted to 2400 UTF-8 bytes inside a 4096-token context. Only verbatim case-insensitive cited substrings are accepted. No tools are provided to the model. Treat answers as untrusted.
-4. In Experiments use sentence windows of 125 characters, overlap 12, K=3. Run dense, BM25 and hybrid separately using the same dataset. A single worker accepts up to three outstanding jobs. Keep the process alive until completion. Interrupted jobs need resubmission.
-5. In Results select completed runs with identical corpus and dataset hashes. Inspect questions for evidence, mismatches and optional model opinions. Save the JSON response or download CSV. See [scoring rules](docs/metrics.md), [recorded comparison](docs/benchmark.json) and [generation results](docs/generation.json).
+## Nexus workflow
+
+1. Open http://127.0.0.1:5175 (the default trusted origin). Register with an email and a password of 12 to 128 characters. Create a project. Use the plus button to add another project.
+2. In Documents choose or drop [campus.txt](samples/campus.txt) and inspect chunks. In Evaluation Datasets import [campus.json](samples/campus.json). Import persists immediately. Use the annotation editor to select source text, assign a grade and save a new snapshot. Upload revisions with distinct names. Existing dataset references prevent deletion.
+3. For the challenge benchmark create a separate empty project. Upload [field-v1.txt](samples/field-v1.txt) and import [field-v1.json](samples/field-v1.json) plus [generation-v1.json](samples/generation-v1.json). Unique filenames resolve to project-specific UUIDs.
+4. In RAG Playground choose documents and qwen2.5:3b for grounded extraction. Matched citations verify text presence. Inspect relevance separately. No tools are exposed to the model. If Ollama is unavailable the passages remain visible.
+5. In Experiments select the 22-item dataset. Use sentence windows of 125 characters, overlap 12, K=3 and MiniLM. Start one run per retrieval method with generation off. Run the seven-question subset separately with hybrid retrieval and qwen2.5:3b. Inspect progress or open Reports for per-question details and downloads.
+6. Compare accepts completed runs with identical corpus and dataset hashes. Review settings before interpreting quality and latency. See [metrics](docs/metrics.md), [coordinates](docs/documents.md) and [generation PDF](docs/nexus/generation.pdf).
+
+## Local security and recovery
+
+Express issues a signed eight-hour JWT inside a strict HttpOnly cookie. Production mode requires HTTPS for the Secure cookie. Local development uses loopback HTTP. Login rotates the single active session and logout revokes it. Writes require a configured browser Origin. Express verifies X-Project-Id against the signed-in account and supplies its own project and internal service headers to FastAPI. Public status probes carry no project data. Keep local ports and MongoDB off the public network. The application trusts the host and local database administrators.
+
+Legacy resources remain untouched in base collections, inaccessible through the project API. There is no automatic migration. Import source and annotation files explicitly as above. The opt-in command `node backend/test/isolation.mjs` runs against live services and creates two synthetic accounts and projects. Use an isolated development instance.
+
+Use one Python process. One worker accepts up to three outstanding jobs. First access to a project after restart marks unfinished jobs interrupted. Submit a fresh run to retry. Historical snapshots retain retrieved text. OCR and durable queueing are outside this milestone.
 
 Dense search uses normalized CPU embeddings and Qdrant local in-memory cosine similarity. BM25 uses the BM25Plus implementation with delta zero for positive inverse document frequency on tiny corpora. Hybrid sums reciprocal ranks with constant 60. One index is cached by database, ordered document UUIDs and hashes, model and chunk settings. A cold start or configuration change rebuilds it. Token overflow raises an error. The corpus is capped at one million characters and 5000 chunks. The API schema is available at http://127.0.0.1:8101/docs for reference. Send writes through Express at http://127.0.0.1:8100/api/core.
-
-This local prototype has no authentication, OCR or durable queue. Historical experiments retain retrieved text. Use non-sensitive samples.

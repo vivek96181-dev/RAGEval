@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import type { Settings } from "../config/env.js";
 export interface Checks {
+  database?: () => Promise<mongoose.mongo.Db | undefined>;
   mongodb: () => Promise<boolean>;
   ai: () => Promise<boolean>;
 }
@@ -14,7 +15,7 @@ const health = z.object({
   status: z.literal("ok"),
   name: z.literal("RAGEval AI"),
   version: z.string().min(1),
-  models: z.enum(["not_configured","on_demand"]),
+  models: z.enum(["not_configured", "on_demand"]),
 });
 export async function checkAI(url: string, timeout = 2000): Promise<boolean> {
   try {
@@ -63,6 +64,7 @@ export function dependencies(env: Settings) {
     }
   }
   return {
+    database: async () => ((await mongodb()) ? connection.db : undefined),
     mongodb,
     ai: () => checkAI(env.AI_SERVICE_URL),
     close: () => connection.close(),

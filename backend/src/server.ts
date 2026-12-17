@@ -9,6 +9,8 @@ if (!result.success) {
   process.exit(1);
 }
 const env = result.data;
+if (!env.JWT_SECRET || !env.SERVICE_KEY)
+  throw Error("Configure JWT_SECRET and SERVICE_KEY using setup.mjs");
 const checks = dependencies(env);
 const server = createApp(env, checks).listen(env.PORT, "127.0.0.1", () =>
   log("listening", { port: env.PORT }),

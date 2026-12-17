@@ -4,6 +4,8 @@ const origin = z
   .url({ protocol: /^https?$/ })
   .refine((value) => URL.parse(value)?.origin === value);
 export const config = z.object({
+  JWT_SECRET: z.string().min(48).optional(),
+  SERVICE_KEY: z.string().min(48).optional(),
   PORT: z.coerce.number().int().min(1).max(65535).default(8100),
   NODE_ENV: z
     .enum(["development", "test", "production"])

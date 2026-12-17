@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { it, afterEach, expect, vi } from "vitest";
-import { App } from "../App";
+import { Dashboard } from "../pages/Dashboard";
 const fetchMock = vi.fn();
 function mount(): void {
   vi.stubGlobal("fetch", fetchMock);
-  render(<App />);
+  render(<Dashboard />);
 }
 afterEach(() => {
   cleanup();

@@ -1,0 +1,294 @@
+{
+  "name": "Field guide · v1.1",
+  "items": [
+    {
+      "question": "When does Orion observatory open on weekdays?",
+      "expected": "8 AM",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 0,
+          "end": 71,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "Which room houses the lunar archive?",
+      "expected": "402",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 210,
+          "end": 293,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "How long are glacier instrument records kept?",
+      "expected": "90 days",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 614,
+          "end": 700,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "Which gates do the north and south shuttles use respectively?",
+      "expected": "Gate Seven and Gate Eleven",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 365,
+          "end": 442,
+          "grade": 1
+        },
+        {
+          "document": "field-v1.txt",
+          "start": 443,
+          "end": 523,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "What is the observatory director's phone number?",
+      "expected": "Insufficient context",
+      "unanswerable": true,
+      "spans": []
+    },
+    {
+      "question": "Which badge gets a visitor into the polar lab?",
+      "expected": "amber",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 701,
+          "end": 775,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "How much does a weekend ticket cost?",
+      "expected": "Insufficient context",
+      "unanswerable": true,
+      "spans": []
+    },
+    {
+      "question": "When can I enter Orion observatory on Saturday?",
+      "expected": "10 AM",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 72,
+          "end": 136,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "What time does the Orion visitor centre start its day?",
+      "expected": "7 AM",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 137,
+          "end": 209,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "Where are solar photographs stored?",
+      "expected": "Room 420",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 294,
+          "end": 364,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "From which gate can I catch the ride to the river station?",
+      "expected": "Gate Eleven",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 443,
+          "end": 523,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "What is the polar log retention period?",
+      "expected": "30 days",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 524,
+          "end": 613,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "What color pass admits someone to the glacier lab?",
+      "expected": "violet",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 776,
+          "end": 853,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "How many days are allowed to request an Orion refund?",
+      "expected": "14 days",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 854,
+          "end": 930,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "How soon must I request my river station refund?",
+      "expected": "7 days",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 931,
+          "end": 1009,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "Who staffs telescope repairs on Friday?",
+      "expected": "Jon Li",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 1075,
+          "end": 1152,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "Who covers the Tuesday telescope desk?",
+      "expected": "Mira Patel",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 1010,
+          "end": 1074,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "How many tubes fit on the summer vehicle?",
+      "expected": "eight",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 1223,
+          "end": 1295,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "Which charging bay does the winter rover use?",
+      "expected": "Bay 3",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 1153,
+          "end": 1222,
+          "grade": 1
+        },
+        {
+          "document": "field-v1.txt",
+          "start": 1428,
+          "end": 1496,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "Which archives admit students on Mondays and Fridays respectively?",
+      "expected": "lunar archive and solar archive",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 1296,
+          "end": 1357,
+          "grade": 1
+        },
+        {
+          "document": "field-v1.txt",
+          "start": 1358,
+          "end": 1427,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "What evidence is required for refunds at Orion and the river station?",
+      "expected": "receipt and ticket number",
+      "unanswerable": false,
+      "spans": [
+        {
+          "document": "field-v1.txt",
+          "start": 854,
+          "end": 930,
+          "grade": 1
+        },
+        {
+          "document": "field-v1.txt",
+          "start": 931,
+          "end": 1009,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "What is the mass of the winter rover?",
+      "expected": "Insufficient context",
+      "unanswerable": true,
+      "spans": []
+    }
+  ]
+}

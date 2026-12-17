@@ -10,14 +10,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 it("reports process health", async () => {
-  await api()
-    .get("/api/health")
-    .expect(200, {
-      status: "ok",
-      name: "RAGEval API",
-      version: "0.1.0",
-      environment: "development",
-    });
+  await api().get("/api/health").expect(200, {
+    status: "ok",
+    name: "RAGEval API",
+    version: "0.1.0",
+    environment: "development",
+  });
 });
 it.each([
   [true, true],

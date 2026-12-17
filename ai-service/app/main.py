@@ -17,7 +17,7 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def local_gateway(request: Request, call_next):
-        if request.url.path.startswith("/api/core") and request.method != "GET":
+        if request.url.path.startswith("/api/core") and request.method == "POST":
             if (
                 request.headers.get("origin")
                 or not request.headers.get("content-length", "").isdigit()

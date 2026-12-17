@@ -15,7 +15,8 @@ class Example(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     question: str = Field(min_length=1, max_length=500)
     expected: str = Field(min_length=1, max_length=2000)
-    spans: list[Span] = Field(min_length=1, max_length=50)
+    spans: list[Span] = Field(max_length=50)
+    unanswerable: bool = False
 
 
 class Dataset(BaseModel):
@@ -30,6 +31,10 @@ def digest(value) -> str:
 def validate(data: Dataset, docs: list[dict]) -> dict:
     sources = {doc["_id"]: doc for doc in docs}
     for item in data.items:
+        if item.unanswerable == bool(item.spans):
+            raise ValueError(
+                "Answerable questions need spans and unanswerable questions must have none"
+            )
         seen = set()
         for span in item.spans:
             if span.document not in sources:

@@ -25,12 +25,16 @@ export function coreRoutes(env: Settings): Router {
         method: req.method,
         body: req.method === "POST" ? req.body : undefined,
         headers: {
+          "X-Service-Key": env.SERVICE_KEY!,
+          "X-Project-Id": res.locals.project,
           "Content-Type": req.get("content-type") ?? "application/json",
         },
         redirect: "error",
         signal: AbortSignal.timeout(180000),
       });
       const body = await upstream.arrayBuffer();
+      const disposition = upstream.headers.get("content-disposition");
+      if (disposition) res.set("content-disposition", disposition);
       res
         .status(upstream.status)
         .type(upstream.headers.get("content-type") ?? "application/json")

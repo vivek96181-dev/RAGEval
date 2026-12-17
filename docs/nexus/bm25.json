@@ -1,0 +1,41 @@
+{
+  "_id": "c5ea2777-c7f5-460b-aa1d-155c5c84ae41",
+  "methodology": "Nexus v1 | 50% span overlap, one gain per hit. Macro means exclude missing scores. Abstention separate. Exact extractive evidence only. Synthetic results may not generalize.",
+  "created": "2026-12-17T17:59:26.394809+00:00",
+  "dataset": "e91641b9-6d7a-42a8-967d-4b1913b9f812",
+  "name": "Field guide · v1.1",
+  "dataset_version": "f0f442554d502e8b7862d1ba85e5050cd5b0582cb05125694f75eb4418ec257b",
+  "corpus": [
+    {
+      "id": "9e3a688c-eab6-449e-a3a5-ccc219e412aa",
+      "version": "afdf7d507ae997c1d6858b6233b71252c1fac4811e5d341277becc3f84c003ae"
+    }
+  ],
+  "corpus_version": "fd36e4fdc92965fb5e6ef957b4e7d23f6ccdc340dff2ad0730a33f8e88a5b694",
+  "config": {
+    "strategy": "sentence",
+    "size": 125,
+    "overlap": 12,
+    "embedding": "sentence-transformers/all-MiniLM-L6-v2",
+    "method": "bm25",
+    "k": 3,
+    "generation": "none"
+  },
+  "status": "completed",
+  "progress": 22,
+  "total": 22,
+  "duration_ms": 22.6,
+  "metrics": {
+    "abstention": null,
+    "precision": 0.38596491228070173,
+    "recall": 0.9736842105263158,
+    "mrr": 0.8157894736842105,
+    "ndcg": 0.8394408556270446,
+    "exact": null,
+    "f1": null,
+    "retrieval_ms": 0.12445454545454546,
+    "generation_ms": null,
+    "total_ms": 0.13604545454545455,
+    "index_ms": 0.0036363636363636364
+  }
+}
