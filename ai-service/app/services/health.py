@@ -7,4 +7,4 @@ class Health(BaseModel):
     name: str
     version: str
     status: Literal["ok"] = "ok"
-    models: Literal["not_configured"] = "not_configured"
+    models: Literal["on_demand"] = "on_demand"

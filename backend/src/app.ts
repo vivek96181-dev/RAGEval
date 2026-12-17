@@ -1,4 +1,5 @@
 import express from "express";
+import { coreRoutes } from "./routes/core.js";
 import helmet from "helmet";
 import cors from "cors";
 import type { Settings } from "./config/env.js";
@@ -15,6 +16,7 @@ export function createApp(env: Settings, checks: Checks): express.Express {
     next();
   });
   app.use("/api", statusRoutes(env.NODE_ENV, checks));
+  app.use("/api/core", coreRoutes(env));
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });
   });

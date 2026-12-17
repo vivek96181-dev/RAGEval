@@ -1,0 +1,116 @@
+[
+  {
+    "_id": "986f96da-cea8-493c-86b0-71b17fc3ce1e",
+    "created": "2026-12-17T17:26:48.312259+00:00",
+    "dataset": "08ead66e-cea2-41db-a40d-7cd235884ff5",
+    "name": "Campus facts",
+    "dataset_version": "0dec7864c00227a14a21e4e1b0328e965afdff9e5a96b84904de4ba504202717",
+    "corpus": [
+      {
+        "id": "e8d1822a-4494-461a-916d-99404dd83123",
+        "version": "30d8f5f03922bcd93a0b1aaacf91536a30bdd6c7650282674b0018fe2b50bc0a"
+      }
+    ],
+    "corpus_version": "4e7b6b89db996f6430ec64281b0e1605be058c340daf24968c1bd4bdfd37ef24",
+    "config": {
+      "strategy": "sentence",
+      "size": 125,
+      "overlap": 12,
+      "embedding": "sentence-transformers/all-MiniLM-L6-v2",
+      "method": "dense",
+      "k": 3,
+      "generation": "none"
+    },
+    "status": "completed",
+    "progress": 15,
+    "total": 15,
+    "metrics": {
+      "precision": 0.3333333333333333,
+      "recall": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "exact": null,
+      "f1": null,
+      "retrieval_ms": 10.096933333333332,
+      "generation_ms": null,
+      "total_ms": 1168.7279333333333,
+      "index_ms": 1158.6104666666668
+    }
+  },
+  {
+    "_id": "81ca3fd5-a1dd-4dec-ae4e-a9e91352baa2",
+    "created": "2026-12-17T17:27:05.953078+00:00",
+    "dataset": "08ead66e-cea2-41db-a40d-7cd235884ff5",
+    "name": "Campus facts",
+    "dataset_version": "0dec7864c00227a14a21e4e1b0328e965afdff9e5a96b84904de4ba504202717",
+    "corpus": [
+      {
+        "id": "e8d1822a-4494-461a-916d-99404dd83123",
+        "version": "30d8f5f03922bcd93a0b1aaacf91536a30bdd6c7650282674b0018fe2b50bc0a"
+      }
+    ],
+    "corpus_version": "4e7b6b89db996f6430ec64281b0e1605be058c340daf24968c1bd4bdfd37ef24",
+    "config": {
+      "strategy": "sentence",
+      "size": 125,
+      "overlap": 12,
+      "embedding": "sentence-transformers/all-MiniLM-L6-v2",
+      "method": "bm25",
+      "k": 3,
+      "generation": "none"
+    },
+    "status": "completed",
+    "progress": 15,
+    "total": 15,
+    "metrics": {
+      "precision": 0.3333333333333333,
+      "recall": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "exact": null,
+      "f1": null,
+      "retrieval_ms": 0.1856,
+      "generation_ms": null,
+      "total_ms": 0.2058,
+      "index_ms": 0.0058000000000000005
+    }
+  },
+  {
+    "_id": "8e6a3c9e-dbf4-44e6-843f-5c41e45b3936",
+    "created": "2026-12-17T17:27:06.986665+00:00",
+    "dataset": "08ead66e-cea2-41db-a40d-7cd235884ff5",
+    "name": "Campus facts",
+    "dataset_version": "0dec7864c00227a14a21e4e1b0328e965afdff9e5a96b84904de4ba504202717",
+    "corpus": [
+      {
+        "id": "e8d1822a-4494-461a-916d-99404dd83123",
+        "version": "30d8f5f03922bcd93a0b1aaacf91536a30bdd6c7650282674b0018fe2b50bc0a"
+      }
+    ],
+    "corpus_version": "4e7b6b89db996f6430ec64281b0e1605be058c340daf24968c1bd4bdfd37ef24",
+    "config": {
+      "strategy": "sentence",
+      "size": 125,
+      "overlap": 12,
+      "embedding": "sentence-transformers/all-MiniLM-L6-v2",
+      "method": "hybrid",
+      "k": 3,
+      "generation": "none"
+    },
+    "status": "completed",
+    "progress": 15,
+    "total": 15,
+    "metrics": {
+      "precision": 0.3333333333333333,
+      "recall": 1,
+      "mrr": 1,
+      "ndcg": 1,
+      "exact": null,
+      "f1": null,
+      "retrieval_ms": 12.197266666666666,
+      "generation_ms": null,
+      "total_ms": 12.227333333333334,
+      "index_ms": 0.008266666666666667
+    }
+  }
+]

@@ -1,1 +1,48 @@
 @import "tailwindcss";
+.workspace {
+  @apply max-w-6xl mx-auto px-6 py-8 break-words;
+}
+.workspace h1 {
+  @apply text-3xl font-semibold mb-5;
+}
+.workspace h2 {
+  @apply text-xl font-semibold my-4;
+}
+.workspace article,
+.workspace details,
+.workspace section {
+  @apply bg-white p-4 border border-slate-200 rounded-xl my-3;
+}
+.workspace button {
+  @apply text-white bg-teal-800 rounded-lg px-3 py-2 cursor-pointer disabled:opacity-50 my-2;
+}
+.workspace label {
+  @apply block text-sm font-medium my-3;
+}
+.workspace input:not([type="checkbox"]),
+.workspace select,
+.workspace textarea {
+  @apply block max-w-full p-2 rounded-lg bg-white border border-slate-300 my-1;
+}
+.workspace input[type="checkbox"] {
+  @apply mr-3;
+}
+.workspace textarea {
+  @apply w-full font-mono;
+}
+.workspace pre {
+  @apply max-h-64 overflow-auto whitespace-pre-wrap my-3 bg-slate-100 p-3;
+}
+.workspace a {
+  @apply text-teal-800 underline;
+}
+.workspace summary {
+  @apply cursor-pointer font-medium;
+}
+.workspace th,
+.workspace td {
+  @apply p-2 border-b border-slate-200;
+}
+.workspace [role="status"] {
+  @apply font-medium text-teal-900;
+}

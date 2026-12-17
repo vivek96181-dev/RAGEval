@@ -1,12 +1,12 @@
 # RAGEval
 
-Comparing retrieval-augmented generation systems requires repeatable measurements of retrieval and answer quality. RAGEval will support those comparisons. Phase 1 establishes service boundaries and makes outages visible before evaluation workloads are added.
+Comparing retrieval-augmented generation systems requires repeatable measurements of retrieval and answer quality. RAGEval runs local retrieval and grounded answer experiments against annotated source spans.
 
 ## Architecture and files
 
 - frontend/ contains the React and Tailwind status dashboard, Vite configuration, typed client, hook and jsdom tests. The browser calls Express only.
-- backend/ contains the Express app and server, environment schema, routes, controllers, middleware, Mongoose and HTTP checks, and separate unit and integration tests. Express will coordinate evaluation and persist results in MongoDB.
-- ai-service/ contains FastAPI routes, settings, health schema, app factory and tests. Python will host AI workloads later.
+- backend/ contains the Express app and server, environment schema, routes, controllers, middleware, Mongoose and HTTP checks, and separate unit and integration tests. Express validates the browser origin for writes, bounds uploads and forwards /api/core requests to FastAPI.
+- ai-service/ contains FastAPI routes, settings, health schema, app factory and tests. FastAPI owns the document, dataset, experiment and result collections through PyMongo, plus extraction, inference, ranking and scoring.
 - docs/ contains verification screenshots. [Sample HTTP requests](samples/health.http) exercise each endpoint independently.
 - Each Node service has a package manifest, npm lockfile and TypeScript configuration. Python dependencies are pinned in requirements.txt. Root .gitignore excludes local state.
 
@@ -74,10 +74,32 @@ Run `npm.cmd --prefix backend run integration` separately for a real rageval_tes
 ## API and manual verification
 
 - [ ] GET http://127.0.0.1:8100/api/health returns 200 with status ok, name, version and environment even during dependency outages.
-- [ ] GET http://127.0.0.1:8101/api/health returns 200 with status ok, name, version and models set to not_configured.
+- [ ] GET http://127.0.0.1:8101/api/health returns 200 with status ok, name, version and models set to on_demand.
 - [ ] GET http://127.0.0.1:8100/api/ready returns 200 with ready, mongodb and ai all true. Each request checks MongoDB and Python concurrently. An unavailable dependency yields 503 with ready false and the corresponding flag false.
 - [ ] Confirm three connected rows in the [dashboard](docs/ready.png). Stop Python and click Recheck. Verify [only Python is unavailable](docs/outage.png) and Express still responds.
 - [ ] Restart Python and click Recheck to confirm [recovery](docs/recovered.png).
 - [ ] Stop Express and click Recheck. Dependency status should be unknown.
 
-The dashboard checks on load and on demand. This local foundation has no authentication, document processing, embeddings, inference, experiment execution or evaluation. No models, Ollama, Redis or Qdrant are required.
+
+## Core milestone
+
+Use a single API worker. Keep Python MONGODB_URI and DATABASE aligned with the Express MongoDB host and database (rageval_dev by default). Each database represents one project. Set DATABASE=rageval_test when starting Python for isolated integration work. Readiness checks the Express database connection and Python process. Models are optional.
+
+For a fresh installation use the pinned requirements above. Install model weights once from ai-service if missing. The service only loads cached Sentence Transformers weights. These commands download weights and are unnecessary on the verified machine.
+
+```bat
+.venv\Scripts\python.exe -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2',device='cpu')"
+.venv\Scripts\python.exe -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('BAAI/bge-small-en-v1.5',device='cpu')"
+```
+
+For generation, check `ollama list` and start `ollama serve` if needed. Choose an installed model. The verified system uses qwen2.5:3b on 127.0.0.1:11434. Generation defaults to none.
+
+1. In Documents upload [campus.txt](samples/campus.txt) once. Use Preview and Preview chunks. See [source conventions](docs/documents.md).
+2. In Datasets import [campus.json](samples/campus.json) and save. For new annotations edit the JSON directly. Unique filenames resolve to immutable UUIDs. On the verified machine both sample records already exist.
+3. In Playground try “Which room houses the lunar archive?” Set generation to qwen2.5:3b for cited answers. Evidence is budgeted to 2400 UTF-8 bytes inside a 4096-token context. Only verbatim case-insensitive cited substrings are accepted. No tools are provided to the model. Treat answers as untrusted.
+4. In Experiments use sentence windows of 125 characters, overlap 12, K=3. Run dense, BM25 and hybrid separately using the same dataset. A single worker accepts up to three outstanding jobs. Keep the process alive until completion. Interrupted jobs need resubmission.
+5. In Results select completed runs with identical corpus and dataset hashes. Inspect questions for evidence, mismatches and optional model opinions. Save the JSON response or download CSV. See [scoring rules](docs/metrics.md), [recorded comparison](docs/benchmark.json) and [generation results](docs/generation.json).
+
+Dense search uses normalized CPU embeddings and Qdrant local in-memory cosine similarity. BM25 uses the BM25Plus implementation with delta zero for positive inverse document frequency on tiny corpora. Hybrid sums reciprocal ranks with constant 60. One index is cached by database, ordered document UUIDs and hashes, model and chunk settings. A cold start or configuration change rebuilds it. Token overflow raises an error. The corpus is capped at one million characters and 5000 chunks. The API schema is available at http://127.0.0.1:8101/docs for reference. Send writes through Express at http://127.0.0.1:8100/api/core.
+
+This local prototype has no authentication, OCR or durable queue. Historical experiments retain retrieved text. Use non-sensitive samples.

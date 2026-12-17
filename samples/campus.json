@@ -1,0 +1,185 @@
+{
+  "name": "Campus facts",
+  "items": [
+    {
+      "question": "When does Orion observatory open?",
+      "expected": "8 AM",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 0,
+          "end": 48,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "Which room houses the lunar archive?",
+      "expected": "402",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 49,
+          "end": 99,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "Who manages telescope repairs?",
+      "expected": "Mira Patel",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 100,
+          "end": 151,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "When does the comet survey begin?",
+      "expected": "March 12",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 152,
+          "end": 198,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "How often is rainfall recorded?",
+      "expected": "15 minutes",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 199,
+          "end": 260,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "How many students can attend a rover workshop?",
+      "expected": "24",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 261,
+          "end": 311,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "What is the science library loan period?",
+      "expected": "21 days",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 312,
+          "end": 356,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "How much is an adult planetarium ticket?",
+      "expected": "80 rupees",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 357,
+          "end": 407,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "What color is the solar laboratory badge?",
+      "expected": "cobalt blue",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 408,
+          "end": 460,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "Where does the mountain shuttle depart from?",
+      "expected": "Gate Seven",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 461,
+          "end": 506,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "When does the robotics club meet?",
+      "expected": "Thursdays",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 507,
+          "end": 557,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "How long is meteor footage saved?",
+      "expected": "30 days",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 558,
+          "end": 603,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "When does cafeteria breakfast end?",
+      "expected": "10 AM",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 604,
+          "end": 647,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "How many mineral specimens are in the geology collection?",
+      "expected": "640",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 648,
+          "end": 702,
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "question": "How tall is the satellite antenna?",
+      "expected": "18 meters",
+      "spans": [
+        {
+          "document": "campus.txt",
+          "start": 703,
+          "end": 747,
+          "grade": 1
+        }
+      ]
+    }
+  ]
+}

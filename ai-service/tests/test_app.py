@@ -10,7 +10,7 @@ def test_health() -> None:
     response = TestClient(create_app()).get("/api/health")
     assert response.status_code == 200
     assert response.json() == dict(
-        name="RAGEval AI", version="0.1.0", status="ok", models="not_configured"
+        name="RAGEval AI", version="0.1.0", status="ok", models="on_demand"
     )
 
 

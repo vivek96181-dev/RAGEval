@@ -14,7 +14,7 @@ const health = z.object({
   status: z.literal("ok"),
   name: z.literal("RAGEval AI"),
   version: z.string().min(1),
-  models: z.literal("not_configured"),
+  models: z.enum(["not_configured","on_demand"]),
 });
 export async function checkAI(url: string, timeout = 2000): Promise<boolean> {
   try {
