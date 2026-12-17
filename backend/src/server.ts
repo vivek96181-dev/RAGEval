@@ -1,0 +1,26 @@
+import { config } from "./config/env.js";
+import { dependencies, log } from "./services/dependencies.js";
+import { createApp } from "./app.js";
+const result = config.safeParse(process.env);
+if (!result.success) {
+  log("invalid_configuration", {
+    fields: result.error.issues.map((issue) => issue.path),
+  });
+  process.exit(1);
+}
+const env = result.data;
+const checks = dependencies(env);
+const server = createApp(env, checks).listen(env.PORT, "127.0.0.1", () =>
+  log("listening", { port: env.PORT }),
+);
+function shutdown(): void {
+  setTimeout(() => process.exit(1), 8000).unref();
+  server.close(() => {
+    checks.close().catch(() => {
+      log("shutdown_failed");
+      process.exitCode = 1;
+    });
+  });
+}
+process.once("SIGINT", shutdown);
+process.once("SIGTERM", shutdown);

@@ -1,0 +1,7 @@
+GET http://127.0.0.1:8100/api/health
+
+###
+GET http://127.0.0.1:8100/api/ready
+
+###
+GET http://127.0.0.1:8101/api/health
