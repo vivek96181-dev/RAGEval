@@ -39,7 +39,9 @@ export function protectedRoutes(env: Settings, checks: Checks) {
   const cookie = {
     httpOnly: true,
     sameSite: "strict" as const,
-    secure: env.NODE_ENV === "production",
+    secure: env.COOKIE_SECURE
+      ? env.COOKIE_SECURE === "true"
+      : env.NODE_ENV === "production",
     path: "/api",
   };
   router.use((req, res, next) => {

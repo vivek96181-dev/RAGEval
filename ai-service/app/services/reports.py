@@ -9,8 +9,9 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate
 
 
 def safe(value):
-    if isinstance(value, str) and value.lstrip().startswith(
-        ("=", "+", "-", "@", "＝", "＋", "－", "＠")
+    if isinstance(value, str) and (
+        value.startswith(("\t", "\r"))
+        or value.lstrip().startswith(("=", "+", "-", "@", "＝", "＋", "－", "＠"))
     ):
         return "'" + value
     return value

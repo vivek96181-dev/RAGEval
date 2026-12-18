@@ -6,10 +6,13 @@ const origin = z
 export const config = z.object({
   JWT_SECRET: z.string().min(48).optional(),
   SERVICE_KEY: z.string().min(48).optional(),
+  HOST: z.string().trim().min(1).default("127.0.0.1"),
   PORT: z.coerce.number().int().min(1).max(65535).default(8100),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),
+  COOKIE_SECURE: z.enum(["true", "false"]).optional(),
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   MONGODB_URI: z
     .string()
     .regex(/^mongodb(\+srv)?:\/\/[^/\s]+(\/[^\s]*)?$/)

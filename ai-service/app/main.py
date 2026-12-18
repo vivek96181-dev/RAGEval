@@ -56,4 +56,5 @@ def create_app() -> FastAPI:
 
 
 if __name__ == "__main__":
-    uvicorn.run(create_app(), host="127.0.0.1", port=Settings().port)
+    config = Settings()
+    uvicorn.run(create_app(), host=config.host, port=config.port)

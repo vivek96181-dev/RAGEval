@@ -12,8 +12,8 @@ const env = result.data;
 if (!env.JWT_SECRET || !env.SERVICE_KEY)
   throw Error("Configure JWT_SECRET and SERVICE_KEY using setup.mjs");
 const checks = dependencies(env);
-const server = createApp(env, checks).listen(env.PORT, "127.0.0.1", () =>
-  log("listening", { port: env.PORT }),
+const server = createApp(env, checks).listen(env.PORT, env.HOST, () =>
+  log("listening", { host: env.HOST, port: env.PORT }),
 );
 function shutdown(): void {
   setTimeout(() => process.exit(1), 8000).unref();

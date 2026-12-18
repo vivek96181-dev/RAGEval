@@ -70,6 +70,8 @@ def test_field():
 
 def test_csv():
     assert safe("  =1+1") == "'  =1+1"
+    assert safe("\tcmd") == "'\tcmd"
+    assert safe("\rcmd") == "'\rcmd"
 
 
 def test_export_snapshot():

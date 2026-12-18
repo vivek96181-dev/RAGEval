@@ -8,6 +8,7 @@ import { errors } from "./middleware/errors.js";
 import { log, type Checks } from "./services/dependencies.js";
 export function createApp(env: Settings, checks: Checks): express.Express {
   const app = express();
+  if (env.TRUST_PROXY > 0) app.set("trust proxy", env.TRUST_PROXY);
   app.use(helmet(), cors({ origin: env.CORS_ORIGINS, credentials: true }));
   app.use((req, res, next) => {
     res.on("finish", () =>

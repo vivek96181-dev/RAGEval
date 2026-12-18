@@ -4,6 +4,7 @@ from time import perf_counter
 
 import httpx
 
+from app.core.settings import Settings
 from app.services.search import Config, elapsed, retrieve
 
 inference = Lock()
@@ -23,18 +24,19 @@ def assemble(hits: list[dict]) -> list[dict]:
 
 def chat(model: str, system: str, payload: dict) -> dict:
     global active_model
+    ollama_url = Settings().ollama_url.rstrip("/")
     with inference:
         try:
             if active_model and active_model != model:
                 httpx.post(
-                    "http://127.0.0.1:11434/api/generate",
+                    f"{ollama_url}/api/generate",
                     json={"model": active_model, "keep_alive": 0},
                     timeout=10,
                     trust_env=False,
                 ).raise_for_status()
                 active_model = None
             response = httpx.post(
-                "http://127.0.0.1:11434/api/chat",
+                f"{ollama_url}/api/chat",
                 timeout=90,
                 trust_env=False,
                 json={

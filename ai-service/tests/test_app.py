@@ -23,6 +23,14 @@ def test_invalid_port() -> None:
         Settings(port=65536)
 
 
+def test_ollama_url_validation() -> None:
+    assert Settings(ollama_url="http://host.docker.internal:11434/").ollama_url == (
+        "http://host.docker.internal:11434"
+    )
+    with pytest.raises(ValidationError):
+        Settings(ollama_url="ftp://localhost:11434")
+
+
 def test_errors() -> None:
     app = create_app()
 

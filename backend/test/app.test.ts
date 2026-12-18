@@ -91,6 +91,8 @@ it.each([
   { MONGODB_URI: "bad" },
   { AI_SERVICE_URL: "bad" },
   { CORS_ORIGINS: "*" },
+  { COOKIE_SECURE: "yes" },
+  { TRUST_PROXY: -1 },
 ])("rejects invalid settings %o", (value) => {
   expect(config.safeParse(value).success).toBe(false);
 });
