@@ -1,38 +1,52 @@
 import { useEffect, useState, useMemo } from "react";
-import { UploadCloud, Search, Play, Trash2, RefreshCw } from "lucide-react";
+import { UploadCloud, Search, Play, Trash2, RefreshCw, Eye } from "lucide-react";
 import {
   client,
   defaults,
   download,
+  MAX_UPLOAD_BYTES,
+  MAX_UPLOAD_MIB,
   type Project,
   type Doc,
   type Dataset,
   type Hit,
-  type Answer,
   type Run,
+  type IndexState,
 } from "../services/core";
 import { Controls } from "../components/Controls";
 import {
-  AnswerBox,
-  Evidence,
   Overview,
   Detail,
   Differences,
   RunList,
 } from "../components/Results";
+import { SmartWorkspace } from "../components/SmartWorkspace";
+import { DocumentViewer, type ViewerTarget } from "../components/DocumentViewer";
 import { Datasets } from "./Datasets";
+
 const captions: Record<string, string> = {
   Overview: "Project activity and benchmark performance.",
-  Documents: "Manage the sources behind your experiments.",
-  "RAG Playground": "Test a question and trace its evidence.",
+  "Smart Workspace":
+    "Ask questions directly, auto-evaluate retrieval strategies, and inspect exact citations.",
+  Documents:
+    "Upload documents up to 25 MiB for automatic extraction, page mapping, and indexing.",
+  "RAG Playground":
+    "Configure manual retrieval/generation runs or switch to Quick Answer & Auto Evaluate.",
   "Evaluation Datasets":
-    "Build versioned question sets with source annotations.",
-  Experiments: "Run a reproducible configuration against your corpus.",
+    "Auto-generate provisional benchmarks or manage annotated question sets.",
+  Experiments: "Run single or 3-strategy benchmarks against your corpus.",
   Compare:
     "Inspect quality and latency on matching dataset and corpus versions.",
-  Reports: "Inspect experiment snapshots and download reports.",
+  Reports: "Inspect experiment snapshots and download PDF, CSV, or JSON reports.",
   Settings: "Account and local project preferences.",
 };
+
+const SAMPLE_CORPUS =
+  "Orion observatory opens at 8 AM on weekdays. The last entry is at 4 PM. At weekends Orion observatory opens at 10 AM and closes at 6 PM.\n\n" +
+  "The lunar archive occupies room 402 in North Hall. Room 420 in South Hall houses the solar archive.\n\n" +
+  "The north shuttle departs from Gate Seven at noon. The south shuttle departs from Gate Eleven at noon.\n\n" +
+  "The polar laboratory retains instrument logs for 30 days. The glacier laboratory keeps instrument logs for 90 days.";
+
 export function Workspace({
   page,
   project,
@@ -50,9 +64,6 @@ export function Workspace({
   const [docs, setDocs] = useState<Doc[]>([]);
   const [doc, setDoc] = useState<Doc>();
   const [chunks, setChunks] = useState<Hit[]>([]);
-  const [answer, setAnswer] = useState<Answer>();
-  const [question, setQuestion] = useState("");
-  const [selected, select] = useState<string[]>([]);
   const [sets, setSets] = useState<Dataset[]>([]);
   const [dataset, setDataset] = useState("");
   const [runs, setRuns] = useState<Run[]>([]);
@@ -62,6 +73,9 @@ export function Workspace({
   const [filter, search] = useState("");
   const [type, ext] = useState("");
   const [loaded, ready] = useState(false);
+  const [indexState, setIndexState] = useState<IndexState>();
+  const [viewer, setViewer] = useState<ViewerTarget>();
+
   async function act(work: () => Promise<void>, success = "") {
     setBusy(true);
     setMessage("");
@@ -79,14 +93,16 @@ export function Workspace({
     setRuns(await api("experiments"));
   }
   async function refresh() {
-    const [d, s, r] = await Promise.all([
+    const [d, s, r, idx] = await Promise.all([
       api<Doc[]>("documents"),
       api<Dataset[]>("datasets"),
       api<Run[]>("experiments"),
+      api<IndexState>("index-status").catch(() => ({ status: "idle" })),
     ]);
     setDocs(d);
     setSets(s);
     setRuns(r);
+    setIndexState(idx);
     ready(true);
   }
   useEffect(() => {
@@ -97,6 +113,7 @@ export function Workspace({
     setError("");
     setMessage("");
   }, [page]);
+
   const active = runs.some((r) => ["queued", "running"].includes(r.status));
   useEffect(() => {
     if (!active) return;
@@ -105,6 +122,22 @@ export function Workspace({
     }, 1600);
     return () => clearInterval(timer);
   }, [active, api]);
+
+  useEffect(() => {
+    if (indexState?.status !== "indexing") return;
+    const timer = setInterval(() => {
+      api<IndexState>("index-status")
+        .then((idx) => {
+          setIndexState(idx);
+          if (idx.status !== "indexing") {
+            void api<Doc[]>("documents").then(setDocs).catch(() => {});
+          }
+        })
+        .catch(() => {});
+    }, 1200);
+    return () => clearInterval(timer);
+  }, [indexState?.status, api]);
+
   async function show(id: string) {
     setDetail(await api("experiments/" + id));
   }
@@ -116,15 +149,71 @@ export function Workspace({
       );
     });
   }
+  function cancelRun(id: string) {
+    void act(async () => {
+      await api(`experiments/${id}/cancel`, {});
+      await loadRuns();
+    }, "Cancellation requested");
+  }
+  function runBatch(datasetId: string) {
+    void act(async () => {
+      await api("experiments/batch", { dataset: datasetId, config });
+      await loadRuns();
+      location.hash = "experiments";
+    }, "Dense, BM25 & Hybrid runs submitted");
+  }
+  function trySampleBenchmark() {
+    void act(async () => {
+      const sampleFile = new File([SAMPLE_CORPUS], "sample-field-guide.txt", {
+        type: "text/plain",
+      });
+      const uploaded = await api<Doc>(
+        "documents?name=" + encodeURIComponent(sampleFile.name),
+        sampleFile,
+      );
+      const ds = await api<Dataset>("datasets", {
+        name: "Sample Field Guide Benchmark",
+        items: [
+          {
+            question: "When does Orion observatory open on weekdays?",
+            expected: "8 AM",
+            spans: [{ document: uploaded._id, start: 0, end: 45, grade: 1 }],
+          },
+          {
+            question: "Which room houses the lunar archive?",
+            expected: "402",
+            spans: [
+              { document: uploaded._id, start: 136, end: 185, grade: 1 },
+            ],
+          },
+          {
+            question: "How long are glacier instrument records kept?",
+            expected: "90 days",
+            spans: [
+              { document: uploaded._id, start: 400, end: 465, grade: 1 },
+            ],
+          },
+          {
+            question: "What is the observatory director's phone number?",
+            expected: "Insufficient context",
+            unanswerable: true,
+            spans: [],
+          },
+        ],
+      });
+      await api("experiments/batch", { dataset: ds._id, config });
+      await refresh();
+    }, "Sample corpus, dataset & 3-strategy benchmark started");
+  }
   function upload(f?: File) {
     if (!f || busy) return;
     void act(async () => {
-      if (f.size > 5242880) throw Error("Maximum upload 5 MiB");
+      if (f.size > MAX_UPLOAD_BYTES)
+        throw Error(`Maximum upload ${MAX_UPLOAD_MIB} MiB`);
       setDoc(await api("documents?name=" + encodeURIComponent(f.name), f));
       setChunks([]);
-      setAnswer(undefined);
       await refresh();
-    }, "Document extracted");
+    }, "Document extracted & indexing started");
   }
   const editor = (
     <Controls
@@ -132,7 +221,6 @@ export function Workspace({
       set={(c) => {
         setConfig(c);
         setChunks([]);
-        setAnswer(undefined);
       }}
       chunks={page === "Documents"}
     />
@@ -160,6 +248,14 @@ export function Workspace({
           {busy ? "Working…" : message}
         </p>
       )}
+      {indexState?.status === "indexing" && (
+        <p role="status" className="notice">
+          Indexing corpus automatically in background…
+        </p>
+      )}
+      {indexState?.status === "failed" && indexState.error && (
+        <p role="alert">Automatic indexing failed: {indexState.error}</p>
+      )}
       {loaded && (
         <fieldset disabled={busy}>
           {page === "Overview" && (
@@ -168,8 +264,25 @@ export function Workspace({
               datasets={sets.length}
               runs={runs}
               inspect={inspect}
+              cancel={cancelRun}
+              onTrySample={trySampleBenchmark}
             />
           )}
+
+          {(page === "Smart Workspace" || page === "RAG Playground") && (
+            <SmartWorkspace
+              key={page}
+              project={project}
+              docs={docs}
+              api={api}
+              act={act}
+              config={config}
+              setConfig={setConfig}
+              initialMode={page === "Smart Workspace" ? "auto" : "advanced"}
+              onOpenViewer={setViewer}
+            />
+          )}
+
           {page === "Documents" && (
             <div className="split">
               <section className="panel">
@@ -182,7 +295,8 @@ export function Workspace({
                   }}
                 >
                   <UploadCloud />
-                  Drop or choose a file<p>PDF, TXT or Markdown · 5 MiB</p>
+                  Drop or choose a file
+                  <p>PDF, TXT or Markdown · up to {MAX_UPLOAD_MIB} MiB</p>
                   <input
                     aria-label="Upload document"
                     type="file"
@@ -193,6 +307,13 @@ export function Workspace({
                     }}
                   />
                 </label>
+                {indexState?.status === "ready" && (
+                  <p>
+                    <span className="pill good">Index ready</span>{" "}
+                    {indexState.chunks} chunks ({indexState.strategy} ·{" "}
+                    {indexState.index_ms} ms)
+                  </p>
+                )}
                 <div className="tools">
                   <Search />
                   <input
@@ -227,7 +348,20 @@ export function Workspace({
                       <p>
                         {d.name.split(".").pop()?.toUpperCase()} ·{" "}
                         {d.bytes.toLocaleString()} B ·{" "}
-                        <span className="good">Extracted</span>
+                        {d.stats?.page_count
+                          ? `${d.stats.page_count} pages · `
+                          : ""}
+                        <span
+                          className={
+                            d.index_status === "failed" ? "bad" : "good"
+                          }
+                        >
+                          {d.index_status === "indexing"
+                            ? "Indexing…"
+                            : d.index_status === "failed"
+                              ? "Index error"
+                              : "Extracted"}
+                        </span>
                       </p>
                     </button>
                     <button
@@ -241,8 +375,6 @@ export function Workspace({
                               "DELETE",
                             );
                             setDoc(undefined);
-                            select([]);
-                            setAnswer(undefined);
                             await refresh();
                           }, "Deleted");
                       }}
@@ -256,8 +388,43 @@ export function Workspace({
               <section className="panel">
                 {doc ? (
                   <>
-                    <h2>{doc.name}</h2>
+                    <div className="row">
+                      <h2>{doc.name}</h2>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setViewer({
+                            docId: doc._id,
+                            page: 1,
+                          })
+                        }
+                      >
+                        <Eye />
+                        Open Page Viewer
+                      </button>
+                    </div>
                     <code>{doc._id}</code>
+                    {doc.stats && (
+                      <div className="tools">
+                        <span className="pill">
+                          {doc.stats.page_count} pages
+                        </span>
+                        <span className="pill">
+                          {doc.stats.word_count.toLocaleString()} words
+                        </span>
+                        <span className="pill">
+                          {doc.stats.paragraph_count} paragraphs
+                        </span>
+                        <span className="pill">
+                          {doc.stats.character_count.toLocaleString()} chars
+                        </span>
+                      </div>
+                    )}
+                    {(doc.warnings ?? []).map((w, i) => (
+                      <p role="alert" key={i}>
+                        {w}
+                      </p>
+                    ))}
                     <pre>{doc.text}</pre>
                     {editor}
                     <button
@@ -279,7 +446,8 @@ export function Workspace({
                     {chunks.map((c, i) => (
                       <div key={i} className="passage">
                         <code>
-                          #{i + 1} · {c.start}–{c.end} · {c.tokens} tokens
+                          #{i + 1} · p.{c.page ?? 1} · {c.start}–{c.end} ·{" "}
+                          {c.tokens} tokens
                         </code>
                         <p>{c.text}</p>
                       </div>
@@ -287,82 +455,14 @@ export function Workspace({
                   </>
                 ) : (
                   <p>
-                    Select a document to preview text and inspect its chunks.
+                    Select a document to preview text, page statistics, and
+                    chunks.
                   </p>
                 )}
               </section>
             </div>
           )}
-          {page === "RAG Playground" && (
-            <div className="split">
-              <section className="panel">
-                <h2>Query setup</h2>
-                <label>
-                  Question
-                  <textarea
-                    rows={3}
-                    value={question}
-                    onChange={(e) => {
-                      setQuestion(e.target.value);
-                      setAnswer(undefined);
-                    }}
-                    placeholder="Ask a question about the selected sources…"
-                  />
-                </label>
-                <details>
-                  <summary>
-                    {project.name} · {selected.length || "All"} documents
-                  </summary>
-                  {docs.map((d) => (
-                    <label key={d._id} className="inline">
-                      <input
-                        type="checkbox"
-                        checked={selected.includes(d._id)}
-                        onChange={(e) => {
-                          select(
-                            e.target.checked
-                              ? [...selected, d._id]
-                              : selected.filter((id) => id !== d._id),
-                          );
-                          setAnswer(undefined);
-                        }}
-                      />
-                      {d.name}
-                    </label>
-                  ))}
-                </details>
-                {editor}
-                <button
-                  disabled={!question.trim()}
-                  className="primary"
-                  onClick={() =>
-                    act(async () => {
-                      setAnswer(undefined);
-                      setAnswer(
-                        await api("ask", {
-                          question,
-                          config,
-                          documents: selected.length ? selected : undefined,
-                        }),
-                      );
-                    }, "Query complete")
-                  }
-                >
-                  <Play />
-                  Run query
-                </button>
-                {answer && <AnswerBox data={answer} prefix="hit" />}
-              </section>
-              <section className="panel">
-                <h2>Retrieved passages</h2>
-                {answer ? (
-                  <Evidence data={answer} prefix="hit" />
-                ) : (
-                  <p>Run a query to inspect ranked passages and citations.</p>
-                )}
-              </section>
-            </div>
-          )}
+
           <div hidden={page !== "Evaluation Datasets"}>
             <Datasets
               docs={docs}
@@ -370,8 +470,10 @@ export function Workspace({
               api={api}
               act={act}
               refresh={refresh}
+              onRunBatch={runBatch}
             />
           </div>
+
           {page === "Experiments" && (
             <section className="panel">
               <h2>Experiment configuration</h2>
@@ -384,31 +486,43 @@ export function Workspace({
                   <option value="">Select dataset</option>
                   {sets.map((s) => (
                     <option key={s._id} value={s._id}>
-                      {s.name} · {s.version.slice(0, 8)}
+                      {s.name} {s.synthetic ? "(Synthetic)" : ""} ·{" "}
+                      {s.version.slice(0, 8)}
                     </option>
                   ))}
                 </select>
               </label>
               {editor}
-              <button
-                className="primary"
-                disabled={!dataset}
-                onClick={() =>
-                  act(async () => {
-                    await api("experiments", { dataset, config });
-                    await loadRuns();
-                  }, "Experiment submitted")
-                }
-              >
-                <Play />
-                Start experiment
-              </button>
+              <div className="tools">
+                <button
+                  className="primary"
+                  disabled={!dataset}
+                  onClick={() =>
+                    act(async () => {
+                      await api("experiments", { dataset, config });
+                      await loadRuns();
+                    }, "Experiment submitted")
+                  }
+                >
+                  <Play />
+                  Start experiment
+                </button>
+                <button
+                  type="button"
+                  disabled={!dataset}
+                  onClick={() => runBatch(dataset)}
+                >
+                  <Play />
+                  Run all 3 strategies (Dense · BM25 · Hybrid)
+                </button>
+              </div>
             </section>
           )}
           {["Experiments", "Reports", "Compare"].includes(page) && (
             <RunList
               runs={runs}
               inspect={inspect}
+              cancel={cancelRun}
               ids={ids}
               select={
                 page === "Compare"
@@ -457,6 +571,7 @@ export function Workspace({
                     await show(detail._id);
                   })
                 }
+                onOpenViewer={setViewer}
               />
             </div>
           )}
@@ -470,11 +585,20 @@ export function Workspace({
                 theme or sign out. Sessions last up to eight hours.
               </p>
               <p>
-                Local CPU embeddings · Qdrant in memory · Ollama on loopback
+                Local CPU embeddings · Qdrant in memory · Host Ollama (
+                <code>qwen2.5:3b</code>) · Max upload {MAX_UPLOAD_MIB} MiB
               </p>
             </section>
           )}
         </fieldset>
+      )}
+      {viewer && (
+        <DocumentViewer
+          project={project._id}
+          api={api}
+          target={viewer}
+          onClose={() => setViewer(undefined)}
+        />
       )}
     </>
   );

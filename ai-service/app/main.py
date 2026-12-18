@@ -14,6 +14,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="RAGEval AI", version="0.1.0")
     app.include_router(router)
     app.include_router(core)
+    max_upload = Settings().max_upload_bytes
 
     @app.middleware("http")
     async def local_gateway(request: Request, call_next):
@@ -23,8 +24,9 @@ def create_app() -> FastAPI:
                 or not request.headers.get("content-length", "").isdigit()
             ):
                 return JSONResponse({"error": "Submit through Express"}, 403)
-            if int(request.headers["content-length"]) > 5242880:
-                return JSONResponse({"error": "Maximum request size is 5 MiB"}, 413)
+            if int(request.headers["content-length"]) > max_upload:
+                mib = round(max_upload / (1024 * 1024), 1)
+                return JSONResponse({"error": f"Maximum request size is {mib:g} MiB"}, 413)
         return await call_next(request)
 
     @app.exception_handler(RequestValidationError)

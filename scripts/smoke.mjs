@@ -84,6 +84,16 @@ const bm25Ask = await userA.call("core/ask", {
 assert.ok(bm25Ask.hits.length > 0);
 assert.equal(bm25Ask.validation, "retrieval only");
 
+const smartSummary = await userA.call("core/smart-ask", {
+  question: "Summarize the entire document",
+  config: { method: "bm25", strategy: "adaptive", size: 380, overlap: 60, k: 5, generation: "none" },
+});
+assert.equal(smartSummary.route, "whole_summary");
+assert.equal(smartSummary.analysis_scope, "whole_document");
+
+const page1 = await userA.call(`core/documents/${doc._id}/page/1`);
+assert.equal(page1.page, 1);
+
 const bm25Run = await userA.call(
   "core/experiments",
   {

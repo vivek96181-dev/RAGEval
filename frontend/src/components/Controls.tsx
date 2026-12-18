@@ -1,9 +1,16 @@
 import { defaults, type Settings } from "../services/core";
 const options = {
   embedding: [defaults.embedding, "BAAI/bge-small-en-v1.5"],
-  strategy: ["fixed", "recursive", "sentence"],
-  method: ["dense", "bm25", "hybrid"],
-  generation: ["none", "qwen2.5:3b", "qwen3:4b", "qwen2.5:1.5b"],
+  strategy: ["adaptive", "recursive", "sentence", "fixed"],
+  method: ["hybrid", "dense", "bm25"],
+  generation: [
+    "none",
+    "qwen2.5:3b",
+    "qwen3:4b",
+    "qwen2.5:1.5b",
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+  ],
 };
 export function Controls({
   value,
@@ -49,7 +56,7 @@ export function Controls({
               type="number"
               required
               min={k === "size" ? 16 : k === "k" ? 1 : 0}
-              max={k === "size" ? 4096 : k === "k" ? 10 : value.size - 1}
+              max={k === "size" ? 4096 : k === "k" ? 15 : value.size - 1}
               value={value[k]}
               onChange={(e) => set({ ...value, [k]: Number(e.target.value) })}
             />

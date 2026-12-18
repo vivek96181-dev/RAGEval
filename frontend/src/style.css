@@ -683,3 +683,83 @@ th:first-child {
     padding: 22px;
   }
 }
+.mode-bar {
+  margin-bottom: 18px;
+}
+.citation-card {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.citation-card > * + * {
+  margin-top: 8px;
+}
+.viewer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(2, 6, 23, 0.78);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.viewer-modal {
+  width: min(1180px, 96vw);
+  max-height: 90dvh;
+  overflow: auto;
+}
+.viewer-image-wrap {
+  display: grid;
+  gap: 8px;
+}
+.viewer-image {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+}
+.viewer-pre {
+  max-height: 62dvh;
+}
+.cite-mark {
+  background: color-mix(in srgb, var(--amber) 40%, transparent);
+  color: var(--text);
+  padding: 1px 3px;
+  border-radius: 4px;
+  border-bottom: 2px solid var(--amber);
+}
+.candidate-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.candidate-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--bg);
+}
+.candidate-card.winner {
+  border-color: var(--green);
+}
+.provider-box,
+.consent-box {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+}
+.consent-box {
+  border-color: var(--amber);
+}
+@media (max-width: 1020px) {
+  .candidate-grid {
+    grid-template-columns: 1fr;
+  }
+}

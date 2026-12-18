@@ -18,12 +18,14 @@ import {
   Folder,
   ArrowRight,
   X,
+  Sparkles,
 } from "lucide-react";
 import { type Account, request } from "./services/core";
 import { Dashboard } from "./pages/Dashboard";
 import { Workspace } from "./pages/Workspace";
 const nav = [
   ["Overview", LayoutDashboard],
+  ["Smart Workspace", Sparkles],
   ["Documents", Files],
   ["RAG Playground", MessageSquareText],
   ["Evaluation Datasets", Database],
@@ -194,7 +196,7 @@ export function App() {
             <a
               key={name}
               title={name}
-              className={i === 7 ? "settings" : ""}
+              className={i === 8 ? "settings" : ""}
               aria-current={page === name ? "page" : undefined}
               href={"#" + name.toLowerCase().replaceAll(" ", "-")}
               onClick={() => menu(false)}

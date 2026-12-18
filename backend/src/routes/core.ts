@@ -3,7 +3,13 @@ import type { Settings } from "../config/env.js";
 
 export function coreRoutes(env: Settings): Router {
   const router = Router();
-  router.use(express.raw({ type: () => true, limit: "5mb", inflate: false }));
+  router.use(
+    express.raw({
+      type: () => true,
+      limit: env.MAX_UPLOAD_BYTES,
+      inflate: false,
+    }),
+  );
   router.use(async (req, res) => {
     if (
       !["GET", "POST", "DELETE"].includes(req.method) ||
@@ -20,6 +26,12 @@ export function coreRoutes(env: Settings): Router {
       res.sendStatus(403);
       return;
     }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), env.AI_REQUEST_TIMEOUT_MS);
+    const onClose = () => {
+      if (!res.writableEnded) controller.abort();
+    };
+    res.on("close", onClose);
     try {
       const upstream = await fetch(env.AI_SERVICE_URL + "/api/core" + req.url, {
         method: req.method,
@@ -30,7 +42,7 @@ export function coreRoutes(env: Settings): Router {
           "Content-Type": req.get("content-type") ?? "application/json",
         },
         redirect: "error",
-        signal: AbortSignal.timeout(180000),
+        signal: controller.signal,
       });
       const body = await upstream.arrayBuffer();
       const disposition = upstream.headers.get("content-disposition");
@@ -40,7 +52,12 @@ export function coreRoutes(env: Settings): Router {
         .type(upstream.headers.get("content-type") ?? "application/json")
         .send(Buffer.from(body));
     } catch {
-      res.status(503).json({ error: "AI service unavailable or timed out" });
+      if (!res.writableEnded && !controller.signal.aborted) {
+        res.status(503).json({ error: "AI service unavailable or timed out" });
+      }
+    } finally {
+      clearTimeout(timer);
+      res.off("close", onClose);
     }
   });
   return router;

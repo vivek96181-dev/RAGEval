@@ -6,16 +6,22 @@ import {
   Database,
   FlaskConical,
   Clock3,
+  Eye,
+  XCircle,
 } from "lucide-react";
 import { type Answer, type Run, type Row } from "../services/core";
+import type { ViewerTarget } from "./DocumentViewer";
+
 export const fmt = (v?: number | null) =>
   v == null
-    ? "—"
+    ? "N/A"
     : Number(v.toFixed(3)).toLocaleString("en-US", {
         maximumFractionDigits: 3,
       });
+
 export const short = (r: Run) =>
   r.config.method.toUpperCase() + " · " + r._id.slice(0, 6);
+
 export const failure = (r: Row) =>
   [
     r.recall < 1 ? "Retrieval miss" : "",
@@ -25,17 +31,33 @@ export const failure = (r: Row) =>
   ]
     .filter(Boolean)
     .join(" · ");
-export function AnswerBox({ data, prefix }: { data: Answer; prefix: string }) {
+
+export function AnswerBox({
+  data,
+  prefix,
+  onOpenViewer,
+}: {
+  data: Answer;
+  prefix: string;
+  onOpenViewer?: (target: ViewerTarget) => void;
+}) {
   return (
     <div className="output">
       <div className="row">
         <h3>Answer</h3>
-        <span className={"pill " + (data.citation ? "good" : "warn")}>
-          {data.validation === "verified"
-            ? "Citation matched"
-            : data.validation}
-        </span>
+        <div className="tools">
+          {data.route && <span className="pill">{data.route}</span>}
+          {data.analysis_scope && (
+            <span className="pill">{data.analysis_scope.replaceAll("_", " ")}</span>
+          )}
+          <span className={"pill " + (data.citation ? "good" : "warn")}>
+            {data.validation === "verified"
+              ? "Citation matched"
+              : data.validation}
+          </span>
+        </div>
       </div>
+      {data.scope_detail && <p>{data.scope_detail}</p>}
       {data.warning && <p role="alert">{data.warning}</p>}
       <h2>
         {data.answer ?? "Retrieval only"}{" "}
@@ -53,6 +75,43 @@ export function AnswerBox({ data, prefix }: { data: Answer; prefix: string }) {
           </a>
         )}
       </h2>
+      {data.cited_document && data.cited_page && (
+        <div className="citation-card">
+          <div className="row">
+            <code>
+              {data.cited_document_name} · Page {data.cited_page} · offsets{" "}
+              {data.cited_start}–{data.cited_end}
+            </code>
+            {onOpenViewer && (
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenViewer({
+                    docId: data.cited_document!,
+                    page: data.cited_page!,
+                    start: data.sentence_start ?? data.cited_start,
+                    end: data.sentence_end ?? data.cited_end,
+                    highlight: data.cited_sentence ?? data.answer ?? "",
+                  })
+                }
+              >
+                <Eye />
+                View in Document
+              </button>
+            )}
+          </div>
+          {data.cited_sentence && (
+            <p>
+              <strong>Relevant sentence:</strong> {data.cited_sentence}
+            </p>
+          )}
+          <small>
+            {data.citation_match
+              ? "Verbatim substring match verified (does not prove factual correctness)."
+              : "Grounded synthesis across cited passages (review source text)."}
+          </small>
+        </div>
+      )}
       {data.rejected && (
         <details>
           <summary>Rejected output · no matching citation</summary>
@@ -62,50 +121,85 @@ export function AnswerBox({ data, prefix }: { data: Answer; prefix: string }) {
       <p>
         Retrieval {fmt(data.retrieval_ms)} ms · Generation{" "}
         {fmt(data.generation_ms)} ms · Total {fmt(data.total_ms)} ms
+        {data.cold_start ? " · cold index" : ""}
       </p>
       <p>
         {data.chunks} chunks · {data.context_ids.length} included ·{" "}
-        {data.context_bytes} / 2,400 context bytes
+        {data.context_bytes} context bytes
       </p>
     </div>
   );
 }
-export function Evidence({ data, prefix }: { data: Answer; prefix: string }) {
+
+export function Evidence({
+  data,
+  prefix,
+  onOpenViewer,
+}: {
+  data: Answer;
+  prefix: string;
+  onOpenViewer?: (target: ViewerTarget) => void;
+}) {
   return (
     <>
       {data.hits.length === 0 && <p>No passages matched.</p>}
-      {data.hits.map((h, i) => (
-        <article
-          className={"passage " + (data.citation === i + 1 ? "cited" : "")}
-          id={prefix + (i + 1)}
-          key={i}
-        >
-          <div className="row">
-            <strong>
-              {i + 1}. {h.name}
-            </strong>
-            <span className="pill">{h.score?.toFixed(4)}</span>
-          </div>
-          <p>{h.text}</p>
-          <div className="row">
-            <code title={h.document}>
-              {h.document.slice(0, 8)} · {h.start}–{h.end}
-            </code>
-            {data.citation === i + 1 ? (
-              <b className="good">
-                <CheckCircle2 /> Cited
-              </b>
-            ) : data.context_ids.includes(i + 1) ? (
-              "In context"
-            ) : (
-              "Retrieved"
-            )}
-          </div>
-        </article>
-      ))}
+      {data.hits.map((h, i) => {
+        const isCited =
+          data.citation === i + 1 ||
+          (data.citations?.includes(i + 1) ?? false);
+        return (
+          <article
+            className={"passage " + (isCited ? "cited" : "")}
+            id={prefix + (i + 1)}
+            key={i}
+          >
+            <div className="row">
+              <strong>
+                {i + 1}. {h.name} {h.page ? `· p.${h.page}` : ""}
+              </strong>
+              <span className="pill">{h.score?.toFixed(4)}</span>
+            </div>
+            <p>{h.text}</p>
+            <div className="row">
+              <code title={h.document}>
+                {h.document.slice(0, 8)} · {h.start}–{h.end}
+              </code>
+              <div className="tools">
+                {onOpenViewer && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenViewer({
+                        docId: h.document,
+                        page: h.page ?? 1,
+                        start: h.start,
+                        end: h.end,
+                        highlight: h.text.slice(0, 120),
+                      })
+                    }
+                  >
+                    <Eye />
+                    View p.{h.page ?? 1}
+                  </button>
+                )}
+                {isCited ? (
+                  <b className="good">
+                    <CheckCircle2 /> Cited
+                  </b>
+                ) : data.context_ids.includes(i + 1) ? (
+                  "In context"
+                ) : (
+                  "Retrieved"
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
     </>
   );
 }
+
 const metrics = [
   "precision",
   "recall",
@@ -130,6 +224,7 @@ const labels = [
   "Generation ms",
   "Total ms",
 ];
+
 export function Charts({ runs }: { runs: Run[] }) {
   return (
     <div className="charts">
@@ -155,7 +250,11 @@ export function Charts({ runs }: { runs: Run[] }) {
               {indexes.every((i) =>
                 runs.every((r) => r.metrics?.[metrics[i]] == null),
               ) ? (
-                <p>No measured scores in this selection.</p>
+                <p>
+                  {col === 1
+                    ? "N/A — run with a generation model (e.g. qwen2.5:3b) to measure answer quality."
+                    : "No measured scores in this selection."}
+                </p>
               ) : (
                 indexes.map((i) => (
                   <div key={i} className="metric">
@@ -192,6 +291,7 @@ export function Charts({ runs }: { runs: Run[] }) {
     </div>
   );
 }
+
 export function Summary({ runs }: { runs: Run[] }) {
   return (
     <div className="scroll">
@@ -209,6 +309,7 @@ export function Summary({ runs }: { runs: Run[] }) {
             <tr key={r._id}>
               <td>
                 {i + 1} · {short(r)}
+                {r.synthetic ? " (synthetic)" : ""}
               </td>
               {metrics.map((k) => (
                 <td key={k}>{fmt(r.metrics?.[k])}</td>
@@ -220,6 +321,7 @@ export function Summary({ runs }: { runs: Run[] }) {
     </div>
   );
 }
+
 export function Differences({ runs }: { runs: Run[] }) {
   return (
     <>
@@ -256,21 +358,29 @@ export function Differences({ runs }: { runs: Run[] }) {
     </>
   );
 }
+
 export function Detail({
   run,
   judge,
   save,
+  onOpenViewer,
 }: {
   run: Run;
   judge: (n: number) => void;
   save: (kind: string) => void;
+  onOpenViewer?: (target: ViewerTarget) => void;
 }) {
   return (
     <section className="panel">
       <div className="row">
-        <h2>
-          {run.name} · {short(run)}
-        </h2>
+        <div className="tools">
+          <h2>
+            {run.name} · {short(run)}
+          </h2>
+          {run.synthetic && (
+            <span className="pill warn">Synthetic / Provisional</span>
+          )}
+        </div>
         <div className="tools">
           {["pdf", "csv", "json"].map((kind) => (
             <button key={kind} onClick={() => save(kind)}>
@@ -286,7 +396,12 @@ export function Detail({
       </p>
       {run.error && <p role="alert">{run.error}</p>}
       <details>
-        <summary>Configuration & versions</summary>
+        <summary>Configuration, versions & metric definitions</summary>
+        <p>
+          Precision/Recall/MRR/nDCG require 50% span overlap. Exact Match &
+          Token F1 compare answers when generation is active. Citation match
+          verifies verbatim substring presence only, not factual correctness.
+        </p>
         <pre>
           {JSON.stringify(run.config, null, 2)}
           <br />
@@ -308,8 +423,16 @@ export function Detail({
             {fmt(row.mrr)} · nDCG {fmt(row.ndcg)} · EM {fmt(row.exact)} · F1{" "}
             {fmt(row.f1)} · Abstention {fmt(row.abstention)}
           </p>
-          <AnswerBox data={row} prefix={"row" + row.number + "-"} />
-          <Evidence data={row} prefix={"row" + row.number + "-"} />
+          <AnswerBox
+            data={row}
+            prefix={"row" + row.number + "-"}
+            onOpenViewer={onOpenViewer}
+          />
+          <Evidence
+            data={row}
+            prefix={"row" + row.number + "-"}
+            onOpenViewer={onOpenViewer}
+          />
           <p>
             Model opinion on support ·{" "}
             {row.faithfulness == null
@@ -326,19 +449,23 @@ export function Detail({
     </section>
   );
 }
+
 type ListProps = {
   runs: Run[];
   inspect: (id: string) => void;
+  cancel?: (id: string) => void;
   ids?: string[];
   select?: (ids: string[]) => void;
 };
-export function RunList({ runs, inspect, ids = [], select }: ListProps) {
+
+export function RunList({ runs, inspect, cancel, ids = [], select }: ListProps) {
   return (
     <div className="panel runlist">
       <h3>{select ? "Select compatible runs" : "Experiment history"}</h3>
       {!runs.length && (
         <p>
-          No runs yet. <a href="#experiments">Configure an experiment</a>
+          No runs yet. <a href="#experiments">Configure an experiment</a> or{" "}
+          <a href="#smart-workspace">ask a question in Smart Workspace</a>.
         </p>
       )}
       {runs.map((r) => (
@@ -360,7 +487,9 @@ export function RunList({ runs, inspect, ids = [], select }: ListProps) {
               />
             )}
             <div>
-              <strong>{r.name}</strong>
+              <strong>
+                {r.name} {r.synthetic ? "· Synthetic" : ""}
+              </strong>
               <p>
                 {short(r)} · {new Date(r.created).toLocaleString()}
               </p>
@@ -378,18 +507,32 @@ export function RunList({ runs, inspect, ids = [], select }: ListProps) {
             )}
           </div>
           <span>{fmt(r.duration_ms)} ms</span>
-          <button onClick={() => inspect(r._id)}>Inspect</button>
+          <div className="tools">
+            {cancel && ["queued", "running"].includes(r.status) && (
+              <button type="button" onClick={() => cancel(r._id)}>
+                <XCircle />
+                Cancel
+              </button>
+            )}
+            <button onClick={() => inspect(r._id)}>Inspect</button>
+          </div>
         </div>
       ))}
     </div>
   );
 }
+
 export function Overview({
   runs,
   inspect,
   documents,
   datasets,
-}: { documents: number; datasets: number } & ListProps) {
+  onTrySample,
+}: {
+  documents: number;
+  datasets: number;
+  onTrySample?: () => void;
+} & ListProps) {
   const done = runs.filter((r) => r.status === "completed"),
     last = done[0];
   const recent = done
@@ -402,7 +545,7 @@ export function Overview({
   const failed = runs
     .filter(
       (r) =>
-        ["failed", "interrupted"].includes(r.status) ||
+        ["failed", "interrupted", "cancelled"].includes(r.status) ||
         (r.metrics?.exact ?? 1) < 1 ||
         (r.metrics?.recall ?? 1) < 1 ||
         (r.metrics?.abstention ?? 1) < 1,
@@ -418,7 +561,7 @@ export function Overview({
             ["Completed runs", done.length, FlaskConical],
             [
               "Latest mean latency",
-              last ? fmt(last.metrics?.total_ms) + " ms" : "—",
+              last ? fmt(last.metrics?.total_ms) + " ms" : "N/A",
               Clock3,
             ],
           ] as const
@@ -453,18 +596,29 @@ export function Overview({
         </>
       ) : (
         <section className="panel">
-          <h2>Start your first benchmark</h2>
+          <h2>Start evaluating in seconds</h2>
           <p>
-            <a href="#documents">Upload a document</a>, then{" "}
-            <a href="#evaluation-datasets">annotate questions</a> and{" "}
-            <a href="#experiments">run an experiment</a>.
+            1. <a href="#documents">Upload PDF, TXT, or Markdown files</a> (up
+            to 25 MiB — automatically extracted & indexed).
+            <br />
+            2. <a href="#smart-workspace">Open Smart Workspace</a> to ask any
+            question or auto-evaluate Dense vs BM25 vs Hybrid.
+            <br />
+            3. <a href="#evaluation-datasets">Auto-generate a dataset</a> or run
+            a one-click sample benchmark below.
           </p>
+          {onTrySample && documents === 0 && (
+            <button type="button" className="primary" onClick={onTrySample}>
+              <FlaskConical />
+              Load one-click sample benchmark
+            </button>
+          )}
         </section>
       )}
       {failed.length > 0 && (
         <section className="panel">
           <h3>
-            <AlertTriangle /> Recent failures
+            <AlertTriangle /> Recent failures & misses
           </h3>
           {failed.map((r) => (
             <button key={r._id} onClick={() => inspect(r._id)}>
